@@ -3,6 +3,8 @@ import { getMe } from '../api/auth'
 
 const AuthContext = createContext(null)
 
+const RETRY_MS = 5000
+
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(localStorage.getItem('token'))
   const [user, setUser] = useState(null)
@@ -11,16 +13,33 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!token) {
       setAuthLoading(false)
-      return
+      return undefined
     }
-    getMe()
-      .then((res) => setUser(res.data.data))
-      .catch(() => {
+    let stopped = false
+    let timer
+    const load = () => getMe()
+      .then((res) => {
+        if (stopped) return
+        setUser(res.data.data)
+        setAuthLoading(false)
+      })
+      .catch((err) => {
+        if (stopped) return
+        // The server being down or failing is not a bad login: keep the session and ask again in a moment.
+        if (!err.response || err.response.status >= 500) {
+          timer = setTimeout(load, RETRY_MS)
+          return
+        }
         localStorage.removeItem('token')
         setToken(null)
         setUser(null)
+        setAuthLoading(false)
       })
-      .finally(() => setAuthLoading(false))
+    load()
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+    }
   }, [token])
 
   const loginUser = (data) => {

@@ -109,6 +109,13 @@ The `P` shorthand component (`<ProtectedRoute><AppLayout>{children}</AppLayout><
 
 ---
 
+## When something goes wrong
+
+- **Crash:** `components/ErrorBoundary` (a class, as React requires) wraps the routes (`RouteBoundary` in `App.jsx`) and, inside the layout, the page, so a render error replaces just the page with "Something went wrong" and **Try again** / **Reload page** while the sidebar keeps working. It resets when the route changes, and on every recovery it empties the query cache (`onReset`), as a crash is often cached bad data that would crash the next page the same way.
+- **Server down:** `api/serverStatus.js` watches every response (`watchServer` on the app's axios instance and on plain axios): a request that gets no answer, or a 502/503/504, marks the server down; any answer marks it up. `ServerStatusBanner` (in `App.jsx`) then shows a red bar, checks `GET {VITE_PUBLIC_API_URL}/actuator/health` every 5 s (**Retry now** does it at once) and, when it answers, clears itself and refetches what is on screen. The server's own errors (400, 401, 404, 409, 500) don't count as down.
+- **Data that failed to load:** `components/FailedQueriesBar` (top of every page's content) names the queries on screen that failed after their retries and has a **Retry** that refetches just those (`RetryAlert` is the reusable bar). It stays hidden while the server banner is up. The query client retries a failed read twice, and only for no answer or a 5xx; a 401, 404 or validation error fails at once.
+- **Sessions:** `AuthProvider` ends the session only when the server rejects the token (a 4xx). When the server is unreachable or failing it keeps the token and asks again every 5 s, so a refresh while the server is down doesn't log you out.
+
 ## Auth Flow (`src/context/AuthContext.jsx`, `src/routes/ProtectedRoute.jsx`)
 
 - `AuthProvider` stores `token` and `user` in state; `token` is seeded from `localStorage` on load (defaults to `'dev-token'` if nothing stored).

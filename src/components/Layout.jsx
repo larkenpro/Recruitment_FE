@@ -6,8 +6,11 @@ import {
   ImportOutlined, MenuOutlined, FileSearchOutlined
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
 import PageFooter from './PageFooter'
+import ErrorBoundary from './ErrorBoundary'
+import FailedQueriesBar from './FailedQueriesBar'
 import { SPACE, FONT_SIZE, FONT_WEIGHT, INK, RADIUS, TEXT, useLayoutMetrics } from '../theme'
 
 const { Header, Sider, Content } = Layout
@@ -48,6 +51,7 @@ function Brand() {
 export default function AppLayout({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const queryClient = useQueryClient()
   const { logout, user } = useAuth()
   const { isMobile, pagePadding } = useLayoutMetrics()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -124,7 +128,8 @@ export default function AppLayout({ children }) {
           </div>
         </Header>
         <Content style={{ flex: 1, overflow: 'auto', padding: pagePadding, background: '#f5f6fa' }}>
-          {children}
+          <FailedQueriesBar />
+          <ErrorBoundary resetKey={location.pathname} onReset={() => queryClient.clear()}>{children}</ErrorBoundary>
           <PageFooter />
         </Content>
       </Layout>
