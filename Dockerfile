@@ -12,7 +12,10 @@ ARG VITE_PUBLIC_API_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ENV VITE_PUBLIC_API_URL=$VITE_PUBLIC_API_URL
 
-RUN npm run build
+# Secrets pasted with stray spaces/newlines break every URL built from them; strip all whitespace.
+RUN export VITE_API_BASE_URL="$(printf %s "$VITE_API_BASE_URL" | tr -d '[:space:]')" \
+ && export VITE_PUBLIC_API_URL="$(printf %s "$VITE_PUBLIC_API_URL" | tr -d '[:space:]')" \
+ && npm run build
 
 FROM nginx:alpine
 
