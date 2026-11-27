@@ -30,6 +30,14 @@ export const numberRule = ({ min = 0, max = Infinity, decimals = 0, message }) =
   },
 })
 
+// Free text capped by word count; empty is left to requiredRule.
+export const maxWordsRule = (max) => ({
+  validator: (_, value) => {
+    const words = String(value ?? '').trim().split(/\s+/).filter(Boolean).length
+    return words > max ? Promise.reject(`Use at most ${max} words (now ${words})`) : Promise.resolve()
+  },
+})
+
 export const SCORE_RULE = numberRule({ max: 100, decimals: 2, message: 'Must be between 0 and 100' })
 export const CGPA_RULE = numberRule({ max: 10, decimals: 2, message: 'CGPA must be between 0 and 10' })
 export const COUNT_RULE = numberRule({ message: 'Cannot be negative' })

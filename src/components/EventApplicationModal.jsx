@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Col, DatePicker, Divider, Form, Input, Modal, Row, Select, message } from 'antd'
+import { Col, Divider, Form, Input, Modal, Row, Select, message } from 'antd'
 import { addEventApplication, updateEventApplication } from '../api/events'
 import { eventPairs, rankedWithChosenFirst, selectedPreferences } from '../utils/preferences'
 import { academicFormValues, academicPayload } from '../utils/academic'
 import { getErrorMessage } from '../utils/errorUtils'
 import { EMAIL_RULE, PHONE_RULE, URL_RULE, requiredRule } from './validation/rules'
-import AcademicFields, { BRANCH_OPTIONS, JOB_LOCATION_OPTIONS } from './AcademicFields'
+import AcademicFields, { BRANCH_OPTIONS, JOB_LOCATION_OPTIONS, InternshipAvailabilityField } from './AcademicFields'
 import PreferenceRanker from './PreferenceRanker'
 import ConsentField from './ConsentField'
 import { GUTTER } from '../theme'
@@ -113,9 +113,7 @@ export default function EventApplicationModal({ open, eventId, eventPositions, a
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
-            <Form.Item name="internshipAvailability" label="Internship Availability">
-              <DatePicker.RangePicker picker="month" style={{ width: '100%' }} format="MMMM YYYY" />
-            </Form.Item>
+            <InternshipAvailabilityField size="middle" />
           </Col>
           <Col xs={24} sm={12}>
             <Form.Item name="githubLink" label="GitHub Link" rules={[URL_RULE]}>

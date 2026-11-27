@@ -56,8 +56,8 @@ export default function Events() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: deleteEvent,
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['events'] }); message.success('Event deleted') },
+    mutationFn: ({ id, deleteCandidates }) => deleteEvent(id, deleteCandidates),
+    onSuccess: (res) => { queryClient.invalidateQueries({ queryKey: ['events'] }); message.success(res.data.message) },
     onError: (err) => message.error(getErrorMessage(err)),
   })
 
@@ -125,9 +125,10 @@ export default function Events() {
           </Button>
           <Button size="small" danger icon={<DeleteOutlined />} onClick={() => confirmByTyping({
             title: 'Delete this event?',
-            content: "Its candidates' applications, rounds and results go with it.",
+            content: "Its candidates' applications, rounds and results go with it. The candidates themselves stay.",
+            option: 'Also delete the candidates who only applied to this event',
             phrase: r.college?.name,
-            onOk: () => deleteMutation.mutateAsync(r.id).catch(() => {}),
+            onOk: (deleteCandidates) => deleteMutation.mutateAsync({ id: r.id, deleteCandidates }).catch(() => {}),
           })} />
         </Space>
       )

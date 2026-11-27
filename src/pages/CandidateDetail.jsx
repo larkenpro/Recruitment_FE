@@ -64,12 +64,25 @@ import { getEventPositions } from '../api/events'
 import OfferPairSelect from '../components/OfferPairSelect'
 import { OFFER_RESPONSES, offerResponse } from '../utils/offers'
 import { getErrorMessage } from '../utils/errorUtils'
+import { joinComments, splitComments } from '../utils/comments'
 import { GUTTER, useLayoutMetrics } from '../theme'
 import { PIPELINE_STAGES, useStageDecision } from '../hooks/useStageDecision'
 import { DATE_FORMAT, formatDate, formatDateTime } from '../utils/dates'
 import { DEFAULT_MAX_SCORE, GRADES, gradeLabel } from '../utils/roundGraph'
 
 const { Title, Text } = Typography
+
+function RoundComments({ text }) {
+  const { interviewer, panel } = splitComments(text)
+  return [['Interviewer Comments', interviewer], ['Panel Comments', panel]]
+    .filter(([, value]) => value.trim())
+    .map(([label, value]) => (
+      <Col xs={24} sm={12} key={label}>
+        <Text type="secondary" style={{ fontSize: 12 }}>{label}</Text>
+        <div style={{ fontSize: 13, color: '#374151' }}>{value.trim()}</div>
+      </Col>
+    ))
+}
 const STATUS_COLOR = { SHORTLISTED: 'green', HOLD: 'orange', REJECTED: 'red' }
 
 // The offer form selects one of the event's pairs; offers saved before types existed have no type.
@@ -240,7 +253,8 @@ export default function CandidateDetail() {
       grade: round.grade,
       result: round.result,
       interviewer: round.interviewer,
-      comments: round.comments,
+      interviewerComments: splitComments(round.comments).interviewer,
+      panelComments: splitComments(round.comments).panel,
     })
   }
 
@@ -440,14 +454,7 @@ export default function CandidateDetail() {
                   </Text>
                   <div>{formatDate(round.evaluatedAt)}</div>
                 </Col>
-                {round.comments && (
-                  <Col xs={24}>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      Comments
-                    </Text>
-                    <div style={{ fontSize: 13, color: '#374151' }}>{round.comments}</div>
-                  </Col>
-                )}
+                <RoundComments text={round.comments} />
               </Row>
             </Card>
           )
@@ -1207,7 +1214,7 @@ export default function CandidateDetail() {
           scoreForm.resetFields()
         }}
         onOk={() =>
-          scoreForm.validateFields().then((values) => roundMutation.mutate({ ...editingRound, ...values }))
+          scoreForm.validateFields().then(({ interviewerComments, panelComments, ...values }) => roundMutation.mutate({ ...editingRound, ...values, comments: joinComments(interviewerComments, panelComments) }))
         }
         confirmLoading={roundMutation.isPending}
         okText="Save"
@@ -1226,7 +1233,10 @@ export default function CandidateDetail() {
           <Form.Item name="interviewer" label="Interviewer">
             <Input />
           </Form.Item>
-          <Form.Item name="comments" label="Comments">
+          <Form.Item name="interviewerComments" label="Interviewer Comments">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+          <Form.Item name="panelComments" label="Panel Comments">
             <Input.TextArea rows={3} />
           </Form.Item>
         </Form>

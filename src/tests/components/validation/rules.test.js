@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { CGPA_RULE, COUNT_RULE, GRADUATION_YEAR_RULE, SCORE_RULE, SEQUENCE_RULE, requiredRule } from '../../../components/validation/rules'
+import { CGPA_RULE, COUNT_RULE, GRADUATION_YEAR_RULE, SCORE_RULE, SEQUENCE_RULE, requiredRule, maxWordsRule } from '../../../components/validation/rules'
 
 const check = (rule, value) => rule.validator(null, value).then(() => null, (message) => message)
 
@@ -42,5 +42,18 @@ describe('number rules', () => {
 describe('requiredRule', () => {
   it('treats whitespace-only as missing', () => {
     expect(requiredRule('Name is required')).toMatchObject({ required: true, whitespace: true })
+  })
+})
+
+describe('maxWordsRule', () => {
+  const rule = maxWordsRule(100)
+  const words = (n) => Array.from({ length: n }, (_, i) => `w${i}`).join(' ')
+
+  it('accepts empty text and up to the limit, however it is spaced', async () => {
+    for (const value of [undefined, '', '   ', words(100), `  ${words(3)}\n\n${words(2)}  `]) expect(await check(rule, value)).toBeNull()
+  })
+
+  it('rejects more words than the limit, saying how many there are', async () => {
+    expect(await check(rule, words(101))).toBe('Use at most 100 words (now 101)')
   })
 })

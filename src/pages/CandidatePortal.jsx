@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Card, Col, DatePicker, Descriptions, Empty, Form, Input, Result, Row, Select, Space, Spin, Tag, Typography, Upload, message } from 'antd'
+import { Alert, Button, Card, Col, Descriptions, Empty, Form, Input, Result, Row, Select, Space, Spin, Tag, Typography, Upload, message } from 'antd'
 import { FileTextOutlined, LogoutOutlined, MailOutlined, UploadOutlined } from '@ant-design/icons'
 import {
   applyToEvent, clearCandidateSession, createCandidateSession, getCandidateSession, getMyPage,
@@ -11,7 +11,7 @@ import { getPublicEventPositions } from '../api/candidates'
 import { eventPairs, hasInternship, preferenceKey, preferenceLabel, rankedWithChosenFirst, selectedPreferences, tickedPairs } from '../utils/preferences'
 import { academicFormValues, academicPayload } from '../utils/academic'
 import { EMAIL_RULE, PHONE_RULE, URL_RULE, requiredRule } from '../components/validation/rules'
-import AcademicFields, { BRANCH_OPTIONS, JOB_LOCATION_OPTIONS } from '../components/AcademicFields'
+import AcademicFields, { BRANCH_OPTIONS, JOB_LOCATION_OPTIONS, InternshipAvailabilityField } from '../components/AcademicFields'
 import PreferenceRanker from '../components/PreferenceRanker'
 import ConsentField from '../components/ConsentField'
 import { GUTTER } from '../theme'
@@ -273,9 +273,7 @@ function ApplicationForm({ eventId, initial, chosen, askConsent = false, submitL
         {/* Only for internship applications; unticking them drops the field and its value. */}
         {ranker && hasInternship(tickedPairs(ranker.ranked, ranker.selected)) && (
           <Col xs={24} sm={12}>
-            <Form.Item name="internshipAvailability" label="Internship Availability" preserve={false}>
-              <DatePicker.RangePicker picker="month" style={{ width: '100%' }} format="MMMM YYYY" />
-            </Form.Item>
+            <InternshipAvailabilityField size="middle" preserve={false} />
           </Col>
         )}
         <Col xs={24}>

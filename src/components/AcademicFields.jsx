@@ -1,5 +1,5 @@
 import { Col, Form, Input, Row } from 'antd'
-import { CGPA_RULE, COUNT_RULE, GRADUATION_YEAR_RULE, SCORE_RULE } from './validation/rules'
+import { CGPA_RULE, COUNT_RULE, GRADUATION_YEAR_RULE, SCORE_RULE, maxWordsRule } from './validation/rules'
 import { GUTTER } from '../theme'
 
 export const BRANCH_OPTIONS = [
@@ -20,10 +20,26 @@ export const BRANCH_OPTIONS = [
 
 export const JOB_LOCATION_OPTIONS = ['Gurugram NCR', 'Coimbatore', 'Both'].map((v) => ({ value: v, label: v }))
 
+const AVAILABILITY_WORDS = 100
+
+export function InternshipAvailabilityField({ size, preserve }) {
+  return (
+    <Form.Item
+      name="internshipAvailability"
+      label="Internship Availability"
+      preserve={preserve}
+      extra="Type in under 100 words when you can do an internship."
+      rules={[maxWordsRule(AVAILABILITY_WORDS)]}
+    >
+      <Input.TextArea rows={3} maxLength={1000} size={size} />
+    </Form.Item>
+  )
+}
+
 // Marks, degrees and backlogs — shared by the apply form, the candidate page and the admin entry form.
 // Text inputs with a numeric keypad, not type="number": that one lets "1e5" through and, in Firefox,
 // reports typed letters as an empty value, so the rules below would never see them.
-// Candidates must give a batch and CGPA; an admin entering someone may not have them to hand.
+// Candidates must give a batch, 10th, 12th and CGPA; an admin entering someone may not have them to hand.
 export default function AcademicFields({ size = 'large', requireCore = true }) {
   return (
     <Row gutter={GUTTER}>
@@ -37,12 +53,12 @@ export default function AcademicFields({ size = 'large', requireCore = true }) {
         </Form.Item>
       </Col>
       <Col xs={24} sm={12}>
-        <Form.Item name="tenthMark" label="10th Mark %" rules={[SCORE_RULE]}>
+        <Form.Item name="tenthMark" label="10th Mark %" rules={[{ required: requireCore, message: '10th mark is required' }, SCORE_RULE]}>
           <Input inputMode="decimal" placeholder="92.5" size={size} />
         </Form.Item>
       </Col>
       <Col xs={24} sm={12}>
-        <Form.Item name="twelfthMark" label="12th Mark %" rules={[SCORE_RULE]}>
+        <Form.Item name="twelfthMark" label="12th Mark %" rules={[{ required: requireCore, message: '12th mark is required' }, SCORE_RULE]}>
           <Input inputMode="decimal" placeholder="88.0" size={size} />
         </Form.Item>
       </Col>

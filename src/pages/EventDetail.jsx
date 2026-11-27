@@ -77,6 +77,7 @@ import { getOffers, updateRoundResult, pickRoundTracks, addStageEntry, updateSta
 import { useAuth } from '../context/AuthContext'
 import { OfferResponseCell, OfferedPositionCell } from '../components/OfferPairSelect'
 import { getErrorMessage } from '../utils/errorUtils'
+import { joinComments, splitComments } from '../utils/comments'
 import { GUTTER, useLayoutMetrics } from '../theme'
 import { decideStage, useStageDecision } from '../hooks/useStageDecision'
 import { useColumnFilter } from '../hooks/useColumnFilter'
@@ -1168,6 +1169,28 @@ export default function EventDetail() {
     const colorOf = pairColors(roundGraph?.pairs ?? [])
     const trackLabel = (key) => (pairByKey[key] ? pairLabel(pairByKey[key]) : key)
 
+    // The result's one `comments` string holds both notes; each column shows or edits its own half.
+    const commentColumn = (key, title, part) => ({
+      key,
+      title,
+      exportValue: (r) => splitComments(roundResultMap[round.id]?.[r.id]?.comments)[part].trim(),
+      render: (_, r) => {
+        if (isEditing) {
+          const parts = splitComments(roundTableEdits[r.id]?.comments)
+          return (
+            <Input
+              size="small"
+              style={{ width: 160 }}
+              value={parts[part]}
+              onChange={(e) => updateRoundEdit(r.id, 'comments', joinComments(...(part === 'interviewer' ? [e.target.value, parts.panel] : [parts.interviewer, e.target.value])))}
+            />
+          )
+        }
+        const val = splitComments(roundResultMap[round.id]?.[r.id]?.comments)[part].trim()
+        return val ? <span title={val}>{val.length > 24 ? val.slice(0, 24) + '…' : val}</span> : '—'
+      },
+    })
+
     const allRoundColumns = [
       {
         key: 'result',
@@ -1312,23 +1335,8 @@ export default function EventDetail() {
         },
       },
       col.email, col.phone, col.branch, col.batch, col.tenthMark, col.twelfthMark, col.diplomaMark, col.ugCgpa, col.pgCgpa, col.keamRank, col.preferences, col.activeBacklogs, col.backlogs, col.resume, col.details,
-      {
-        key: 'comments',
-        title: 'Comments',
-        exportValue: (r) => roundResultMap[round.id]?.[r.id]?.comments,
-        render: (_, r) => {
-          if (isEditing) return (
-            <Input
-              size="small"
-              style={{ width: 160 }}
-              value={roundTableEdits[r.id]?.comments ?? ''}
-              onChange={(e) => updateRoundEdit(r.id, 'comments', e.target.value || null)}
-            />
-          )
-          const val = roundResultMap[round.id]?.[r.id]?.comments
-          return val ? <span title={val}>{val.length > 24 ? val.slice(0, 24) + '…' : val}</span> : '—'
-        },
-      },
+      commentColumn('interviewerComments', 'Interviewer Comments', 'interviewer'),
+      commentColumn('panelComments', 'Panel Comments', 'panel'),
       ...(isLastRound ? [{
         key: 'roundsDecision',
         title: 'Overall Rounds Decision',
@@ -1353,7 +1361,7 @@ export default function EventDetail() {
     const { shown: roundColumns, picker: roundColumnPicker } = columnsFor(
       `round:${round.id}`,
       allRoundColumns,
-      ['result', 'track', 'fitScore', 'name', 'rollNo', 'score', ...earlierRounds.map((prev) => `score:${prev.key}`), 'interviewer'],
+      ['result', 'track', 'fitScore', 'name', 'rollNo', 'score', ...earlierRounds.map((prev) => `score:${prev.key}`), 'interviewer', 'interviewerComments', 'panelComments'],
     )
 
     // A GD round shown as group cards downloads as one sheet, with each candidate's group first.

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import {
   Card, Tabs, Table, Button, Modal, Form, Input, Select, Switch, Tag,
-  Checkbox, Popconfirm, message,
+  Checkbox, Popconfirm, Space, message,
 } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined, KeyOutlined } from '@ant-design/icons'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  getUsers, createUser, updateUser, setUserEnabled, deleteUser, resetUserPassword, clearAllData,
+  getUsers, createUser, updateUser, setUserEnabled, deleteUser, resetUserPassword, clearAllData, clearAllCandidates, clearAllEvents,
 } from '../api/users'
 import { useAuth } from '../context/AuthContext'
 import { getErrorMessage as errorMessage } from '../utils/errorUtils'
@@ -262,30 +262,58 @@ function RolesTab() {
   )
 }
 
-function ClearDataButton() {
+function ClearButton({ label, title, description, okText, action }) {
   const queryClient = useQueryClient()
   const [confirmText, setConfirmText] = useState('')
   const mutation = useMutation({
-    mutationFn: clearAllData,
+    mutationFn: action,
     onSuccess: (res) => { queryClient.clear(); setConfirmText(''); message.success(res.data.message) },
-    onError: (err) => message.error(errorMessage(err, 'Failed to clear data')),
+    onError: (err) => message.error(errorMessage(err, `Failed: ${label}`)),
   })
   return (
     <Popconfirm
-      title="Clear all data?"
+      title={title}
       description={
         <>
-          <p>Deletes every candidate, college, event, position, offer and result. Users and roles are kept. This cannot be undone.</p>
+          <p>{description} This cannot be undone.</p>
           <Input placeholder='Type "CLEAR" to confirm' value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
         </>
       }
-      okText="Clear everything"
+      okText={okText}
       okButtonProps={{ danger: true, disabled: confirmText !== 'CLEAR', loading: mutation.isPending }}
       onConfirm={() => mutation.mutate()}
       onCancel={() => setConfirmText('')}
     >
-      <Button danger icon={<DeleteOutlined />}>Clear All Data</Button>
+      <Button danger icon={<DeleteOutlined />}>{label}</Button>
     </Popconfirm>
+  )
+}
+
+function ClearButtons() {
+  return (
+    <Space>
+      <ClearButton
+        label="Clear All Candidates"
+        title="Clear all candidates?"
+        description="Deletes every candidate with their applications, resumes, offers and results. Events, colleges and positions are kept."
+        okText="Clear candidates"
+        action={clearAllCandidates}
+      />
+      <ClearButton
+        label="Clear All Events"
+        title="Clear all events?"
+        description="Deletes every event with its rounds, applications, offers and links. Candidates, colleges and positions are kept."
+        okText="Clear events"
+        action={clearAllEvents}
+      />
+      <ClearButton
+        label="Clear All Data"
+        title="Clear all data?"
+        description="Deletes every candidate, college, event, position, offer and result. Users and roles are kept."
+        okText="Clear everything"
+        action={clearAllData}
+      />
+    </Space>
   )
 }
 
@@ -293,7 +321,7 @@ export default function UserManagement() {
   const { user } = useAuth()
   return (
     <Tabs
-      tabBarExtraContent={user?.canClearData && <ClearDataButton />}
+      tabBarExtraContent={user?.canClearData && <ClearButtons />}
       defaultActiveKey="users"
       items={[
         { key: 'users', label: 'Users', children: <UsersTab /> },

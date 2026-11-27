@@ -1,8 +1,10 @@
-import { Input, Modal } from 'antd'
+import { Checkbox, Input, Modal } from 'antd'
 
-// Delete confirmation that stays disabled until `phrase` is typed exactly.
-export default function confirmByTyping({ title, content, phrase, onOk }) {
+// Delete confirmation that stays disabled until `phrase` is typed exactly. An `option` label adds an unticked
+// checkbox; onOk receives whether it was ticked.
+export default function confirmByTyping({ title, content, phrase, option, onOk }) {
   let typed = ''
+  let ticked = false
   const modal = Modal.confirm({
     centered: true,
     title,
@@ -11,6 +13,7 @@ export default function confirmByTyping({ title, content, phrase, onOk }) {
     content: (
       <>
         <p>{content}</p>
+        {option && <p><Checkbox onChange={(e) => { ticked = e.target.checked }}>{option}</Checkbox></p>}
         <p>Type <strong>{phrase}</strong> to confirm.</p>
         <Input autoFocus onChange={(e) => {
           typed = e.target.value
@@ -18,6 +21,6 @@ export default function confirmByTyping({ title, content, phrase, onOk }) {
         }} />
       </>
     ),
-    onOk,
+    onOk: () => onOk(ticked),
   })
 }

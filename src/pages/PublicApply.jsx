@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams } from 'react-router-dom'
-import { Form, Input, Select, Button, Card, Row, Col, Typography, Divider, Upload, Alert, Steps, Result, DatePicker, Modal, message } from 'antd'
+import { Form, Input, Select, Button, Card, Row, Col, Typography, Divider, Upload, Alert, Steps, Result, Modal, message } from 'antd'
 import { UploadOutlined, UserOutlined, BookOutlined, AimOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { getApplyForm, submitApplication, checkApplication, getPublicEventPositions } from '../api/candidates'
 import { requestSignInLink } from '../api/portal'
@@ -8,7 +8,7 @@ import { eventPairs, hasInternship, hasItPosition, preferenceKey, tickedPairs } 
 import { academicPayload } from '../utils/academic'
 import { screen } from '../utils/screening'
 import { EMAIL_RULE, PHONE_RULE, URL_RULE, requiredRule } from '../components/validation/rules'
-import AcademicFields, { BRANCH_OPTIONS, JOB_LOCATION_OPTIONS } from '../components/AcademicFields'
+import AcademicFields, { BRANCH_OPTIONS, JOB_LOCATION_OPTIONS, InternshipAvailabilityField } from '../components/AcademicFields'
 import PreferenceRanker from '../components/PreferenceRanker'
 import ConsentField from '../components/ConsentField'
 import { eventMode } from '../utils/eventModes'
@@ -372,14 +372,7 @@ export default function PublicApply() {
                 </Col>
                 {hasInternship(ticked) && (
                   <Col xs={24} sm={12}>
-                    <Form.Item name="internshipAvailability" label="Internship Availability" preserve={false}>
-                      <DatePicker.RangePicker
-                        picker="month"
-                        size="large"
-                        style={{ width: '100%' }}
-                        format="MMMM YYYY"
-                      />
-                    </Form.Item>
+                    <InternshipAvailabilityField size="large" preserve={false} />
                   </Col>
                 )}
                 <Col xs={24} sm={12}>

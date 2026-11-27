@@ -87,3 +87,8 @@ body {
 .sheet td.ant-table-cell:focus,
 .sheet td.ant-table-cell:focus-within { outline: 2px solid #4f46e5; outline-offset: -2px; }
 .sheet td[data-sheet-range] { background: #eef2ff !important; }
+.sheet tr.import-row-bad > td.ant-table-cell { background: #fff1f0; }
+
+/* Drag handle on the right edge of a resizable table header */
+.col-resize { position: absolute; top: 0; right: -5px; bottom: 0; width: 10px; cursor: col-resize; z-index: 1; }
+.col-resize:hover { background: rgba(79, 70, 229, 0.25); }
