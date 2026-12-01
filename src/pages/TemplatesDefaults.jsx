@@ -185,7 +185,7 @@ function Defaults() {
 
   if (isLoading || !defaults) return null
   return (
-    <Form key={JSON.stringify(defaults)} layout="vertical" initialValues={defaults} onFinish={(v) => save.mutate(v)} style={{ maxWidth: 900 }}>
+    <Form key={JSON.stringify(defaults)} layout="vertical" initialValues={defaults} onFinish={(v) => save.mutate({ ...defaults, ...v })} style={{ maxWidth: 900 }}>
       <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
         New events and rounds start with these. Changing them leaves existing events and rounds as they are —
         each event&apos;s own values are on its Screening tab.
@@ -216,7 +216,6 @@ function Defaults() {
         grades already given keep the score they were saved with. Out scores nothing and fails the candidate.
       </Text>
       <Row gutter={GUTTER}>
-        {number('gradeExcellent', 'Excellent %', { min: 0, max: 100, precision: 0 })}
         {number('gradeVeryGood', 'Very Good %', { min: 0, max: 100, precision: 0 })}
         {number('gradeGood', 'Good %', { min: 0, max: 100, precision: 0 })}
         {number('gradeNotBad', 'Not Bad %', { min: 0, max: 100, precision: 0 })}

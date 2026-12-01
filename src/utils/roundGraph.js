@@ -10,15 +10,16 @@ export const DEFAULT_MAX_SCORE = 10
 // score (the percentages are the Defaults page's) and the grade decides the round: Out fails, any other grade
 // passes. The number is only shown by the round tables' optional Score columns.
 export const GRADES = [
-  { value: 'EXCELLENT', label: 'Excellent' },
   { value: 'VERY_GOOD', label: 'Very Good' },
   { value: 'GOOD', label: 'Good' },
   { value: 'NOT_BAD', label: 'Not Bad' },
   { value: 'OUT', label: 'Out' },
 ]
-// A result's grade as text; a score from before grades existed shows as the number.
+// A result's grade as text; a score from before grades existed shows as the number. Excellent is no longer
+// offered but still names grades given before it was removed.
 export const gradeLabel = (res) =>
-  GRADES.find((g) => g.value === res?.grade)?.label ?? (res?.score != null ? String(res.score) : '—')
+  (res?.grade === 'EXCELLENT' ? 'Excellent' : GRADES.find((g) => g.value === res?.grade)?.label)
+  ?? (res?.score != null ? String(res.score) : '—')
 
 export const ROUND_TYPES = ['ASSESSMENT', 'INTERVIEW', 'GROUP_DISCUSSION', 'HR']
 export const ROUND_TYPE_COLOR = { ASSESSMENT: 'purple', INTERVIEW: 'blue', GROUP_DISCUSSION: 'orange', HR: 'green' }
