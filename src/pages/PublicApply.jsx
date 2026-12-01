@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { Form, Input, Select, Button, Card, Row, Col, Typography, Divider, Upload, Alert, Steps, Result, Modal, message } from 'antd'
 import { UploadOutlined, UserOutlined, BookOutlined, AimOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { getApplyForm, submitApplication, checkApplication, getPublicEventPositions } from '../api/candidates'
@@ -7,6 +7,7 @@ import { requestSignInLink } from '../api/portal'
 import { eventPairs, hasInternship, hasItPosition, preferenceKey, tickedPairs } from '../utils/preferences'
 import { academicPayload } from '../utils/academic'
 import { screen } from '../utils/screening'
+import { requiredFields } from '../utils/applyFields'
 import { EMAIL_RULE, PHONE_RULE, URL_RULE, requiredRule } from '../components/validation/rules'
 import AcademicFields, { BRANCH_OPTIONS, JOB_LOCATION_OPTIONS, InternshipAvailabilityField } from '../components/AcademicFields'
 import PreferenceRanker from '../components/PreferenceRanker'
@@ -18,8 +19,12 @@ import { SPACE, GUTTER } from '../theme'
 
 const { Title, Text } = Typography
 
+const ACADEMIC_FIELDS = ['graduationYear', 'tenthMark', 'twelfthMark', 'diplomaMark', 'keamRank', 'ugDegree', 'ugCgpa', 'pgDegree', 'pgCgpa', 'arrears', 'backlogs']
+
 export default function PublicApply() {
   const { token } = useParams()
+  const required = requiredFields(useLocation().search)
+  const requiredRuleFor = (name, label) => ({ required: required.has(name), message: `${label} is required` })
   const [form] = Form.useForm()
   const [eventInfo, setEventInfo] = useState(null)
   // Every (position, type) pair the event is hiring for, in the candidate's ranked order;
@@ -73,7 +78,7 @@ export default function PublicApply() {
   }
 
   const handleFirstStepNext = async () => {
-    await form.validateFields(['name', 'email', 'branch'])
+    await form.validateFields(['name', 'email', 'phone', 'rollNo', 'branch', 'linkedinLink'])
     setChecking(true)
     try {
       // Only the branch is known yet, so a student it rules out doesn't fill in the rest.
@@ -265,12 +270,12 @@ export default function PublicApply() {
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={12}>
-                  <Form.Item name="phone" label="Mobile Number" rules={[PHONE_RULE]}>
+                  <Form.Item name="phone" label="Mobile Number" rules={[requiredRuleFor('phone', 'Mobile number'), PHONE_RULE]}>
                     <Input placeholder="9876543210" size="large" />
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={12}>
-                  <Form.Item name="rollNo" label="Roll No">
+                  <Form.Item name="rollNo" label="Roll No" rules={[requiredRuleFor('rollNo', 'Roll number')]}>
                     <Input placeholder="CS2021001" size="large" />
                   </Form.Item>
                 </Col>
@@ -284,7 +289,7 @@ export default function PublicApply() {
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={12}>
-                  <Form.Item name="linkedinLink" label="LinkedIn Profile URL" rules={[URL_RULE]}>
+                  <Form.Item name="linkedinLink" label="LinkedIn Profile URL" rules={[requiredRuleFor('linkedinLink', 'LinkedIn profile'), URL_RULE]}>
                     <Input placeholder="https://linkedin.com/in/username" size="large" />
                   </Form.Item>
                 </Col>
@@ -315,12 +320,12 @@ export default function PublicApply() {
                   </Button>
                 </DevOnly>
               </div>
-              <AcademicFields />
+              <AcademicFields required={required} />
               <Row gutter={8}>
                 <Col span={12}><Button size="large" block onClick={() => { setIneligible([]); setStep(0) }}>← Back</Button></Col>
                 <Col span={12}>
                   <Button type="primary" size="large" block onClick={() => {
-                    form.validateFields(['graduationYear', 'ugCgpa']).then(() => {
+                    form.validateFields(ACADEMIC_FIELDS).then(() => {
                       if (passes(eventInfo.data.event.screening)) setStep(2)
                     })
                   }}>Next →</Button>
@@ -353,26 +358,26 @@ export default function PublicApply() {
                   </div>
                 </Col>
                 <Col xs={24} sm={12}>
-                  <Form.Item name="jobLocation" label="Preferred Job Location">
+                  <Form.Item name="jobLocation" label="Preferred Job Location" rules={[requiredRuleFor('jobLocation', 'Preferred job location')]}>
                     <Select size="large" placeholder="Select location" options={JOB_LOCATION_OPTIONS} />
                   </Form.Item>
                 </Col>
                 {/* Unticking the position that calls for a field drops the field and its value (preserve={false}). */}
                 {hasItPosition(ticked) && (
                   <Col xs={24} sm={12}>
-                    <Form.Item name="githubLink" label="GitHub Link" rules={[URL_RULE]} preserve={false}>
+                    <Form.Item name="githubLink" label="GitHub Link" rules={[requiredRuleFor('githubLink', 'GitHub link'), URL_RULE]} preserve={false}>
                       <Input placeholder="https://github.com/username" size="large" />
                     </Form.Item>
                   </Col>
                 )}
                 <Col xs={24}>
-                  <Form.Item name="leadershipPositions" label="Leadership Positions Held">
+                  <Form.Item name="leadershipPositions" label="Leadership Positions Held" rules={[requiredRuleFor('leadershipPositions', 'Leadership positions')]}>
                     <Input.TextArea rows={3} placeholder="Class Representative, Coding Club Lead..." size="large" />
                   </Form.Item>
                 </Col>
                 {hasInternship(ticked) && (
                   <Col xs={24} sm={12}>
-                    <InternshipAvailabilityField size="large" preserve={false} />
+                    <InternshipAvailabilityField size="large" preserve={false} required={required.has('internshipAvailability')} />
                   </Col>
                 )}
                 <Col xs={24} sm={12}>

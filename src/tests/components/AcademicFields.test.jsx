@@ -8,9 +8,16 @@ const requiredLabels = (props) =>
     .matchAll(/ant-form-item-required[^>]*title="([^"]*)"/g)].map((m) => m[1])
 
 describe('AcademicFields required marks', () => {
-  it('asks candidates for batch, 10th, 12th and CGPA', () => {
+  it('asks candidates for batch, 10th, 12th, CGPA and backlogs', () => {
     expect(requiredLabels({})).toEqual([
-      'Year of Graduation (Batch)', '10th Mark %', '12th Mark %', 'UG CGPA',
+      'Year of Graduation (Batch)', '10th Mark %', '12th Mark %', 'UG CGPA', 'Active Backlogs', 'Total Backlogs',
+    ])
+  })
+
+  it('also asks for the optional fields the apply link requires, without "(if applicable)"', () => {
+    expect(requiredLabels({ required: new Set(['diplomaMark', 'pgCgpa']) })).toEqual([
+      'Year of Graduation (Batch)', '10th Mark %', '12th Mark %', 'Diploma Mark %', 'UG CGPA', 'PG CGPA',
+      'Active Backlogs', 'Total Backlogs',
     ])
   })
 

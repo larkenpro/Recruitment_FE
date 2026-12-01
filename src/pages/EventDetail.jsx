@@ -89,6 +89,7 @@ import { useColumnChoice } from '../components/ColumnPicker'
 import DownloadExcel from '../components/DownloadExcel'
 import DownloadOfferStatus from '../components/DownloadOfferStatus'
 import ScreeningSettings from '../components/ScreeningSettings'
+import { OPTIONAL_APPLY_FIELDS, linkRequiring } from '../utils/applyFields'
 import SheetKeys from '../components/SheetKeys'
 import TableToolbar, { ToolGroup } from '../components/TableToolbar'
 import { fitScore, screen } from '../utils/screening'
@@ -186,6 +187,7 @@ export default function EventDetail() {
   const [link, setLink] = useState(null)
   // null until picked: the default follows the event's start date, which loads later.
   const [pickedLinkExpiry, setLinkExpiry] = useState(null)
+  const [linkRequires, setLinkRequires] = useState([])
   const [positionForm] = Form.useForm()
   const [pendingCandidateId, setPendingCandidateId] = useState(null)
   const [groupCount, setGroupCount] = useState(null)
@@ -1899,18 +1901,30 @@ export default function EventDetail() {
                       style={{ width: '100%', marginTop: 4 }}
                     />
                   </div>
+                  <div>
+                    <Text style={{ fontSize: 13 }}>Also require from students</Text>
+                    <Select
+                      mode="multiple"
+                      allowClear
+                      value={linkRequires}
+                      onChange={setLinkRequires}
+                      options={OPTIONAL_APPLY_FIELDS}
+                      placeholder="Only the mandatory fields"
+                      style={{ width: '100%', marginTop: 4 }}
+                    />
+                  </div>
                   <Button type="primary" icon={<LinkOutlined />} onClick={handleGenerateLink} disabled={!canGenerateLink}>
                     Generate link
                   </Button>
                   {link && (
                     <>
                       <Space.Compact style={{ width: '100%' }}>
-                        <Input value={link.url} readOnly size="small" />
+                        <Input value={linkRequiring(link.url, linkRequires)} readOnly size="small" />
                         <Button
                           size="small"
                           icon={<CopyOutlined />}
                           onClick={() => {
-                            navigator.clipboard.writeText(link.url)
+                            navigator.clipboard.writeText(linkRequiring(link.url, linkRequires))
                             message.success('Copied!')
                           }}
                         >
