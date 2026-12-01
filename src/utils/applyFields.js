@@ -1,4 +1,5 @@
-// The backend doesn't store which are required: the apply link carries them, so only the apply form checks.
+// Optional fields the apply form can leave out. Shown ones stay optional. The backend doesn't store
+// the choice: the apply link carries it, so only the apply form reads it.
 export const OPTIONAL_APPLY_FIELDS = [
   { value: 'phone', label: 'Mobile Number' },
   { value: 'rollNo', label: 'Roll No' },
@@ -14,16 +15,18 @@ export const OPTIONAL_APPLY_FIELDS = [
   { value: 'internshipAvailability', label: 'Internship Availability' },
 ]
 
-const PARAM = 'require'
+const ALL = OPTIONAL_APPLY_FIELDS.map((f) => f.value)
+const PARAM = 'fields'
 
-export const linkRequiring = (url, fields) => {
+export const linkShowing = (url, fields) => {
   const u = new URL(url)
-  if (fields.length) u.searchParams.set(PARAM, fields.join(','))
-  else u.searchParams.delete(PARAM)
+  if (ALL.every((f) => fields.includes(f))) u.searchParams.delete(PARAM)
+  else u.searchParams.set(PARAM, fields.join(','))
   return u.toString()
 }
 
-export const requiredFields = (search) => new Set(
-  (new URLSearchParams(search).get(PARAM) ?? '').split(',')
-    .filter((f) => OPTIONAL_APPLY_FIELDS.some((o) => o.value === f)),
-)
+// No parameter shows every field, as links made before the choice existed did.
+export const shownFields = (search) => {
+  const value = new URLSearchParams(search).get(PARAM)
+  return new Set(value === null ? ALL : value.split(',').filter((f) => ALL.includes(f)))
+}

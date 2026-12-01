@@ -89,7 +89,7 @@ import { useColumnChoice } from '../components/ColumnPicker'
 import DownloadExcel from '../components/DownloadExcel'
 import DownloadOfferStatus from '../components/DownloadOfferStatus'
 import ScreeningSettings from '../components/ScreeningSettings'
-import { OPTIONAL_APPLY_FIELDS, linkRequiring } from '../utils/applyFields'
+import { OPTIONAL_APPLY_FIELDS, linkShowing } from '../utils/applyFields'
 import SheetKeys from '../components/SheetKeys'
 import TableToolbar, { ToolGroup } from '../components/TableToolbar'
 import { fitScore, screen } from '../utils/screening'
@@ -187,7 +187,7 @@ export default function EventDetail() {
   const [link, setLink] = useState(null)
   // null until picked: the default follows the event's start date, which loads later.
   const [pickedLinkExpiry, setLinkExpiry] = useState(null)
-  const [linkRequires, setLinkRequires] = useState(() => OPTIONAL_APPLY_FIELDS.map((f) => f.value))
+  const [linkFields, setLinkFields] = useState(() => OPTIONAL_APPLY_FIELDS.map((f) => f.value))
   const [positionForm] = Form.useForm()
   const [pendingCandidateId, setPendingCandidateId] = useState(null)
   const [groupCount, setGroupCount] = useState(null)
@@ -1902,10 +1902,10 @@ export default function EventDetail() {
                     />
                   </div>
                   <div>
-                    <Text style={{ fontSize: 13 }}>Also require from students</Text>
+                    <Text style={{ fontSize: 13 }}>Optional fields on the form</Text>
                     <Checkbox.Group
-                      value={linkRequires}
-                      onChange={setLinkRequires}
+                      value={linkFields}
+                      onChange={setLinkFields}
                       options={OPTIONAL_APPLY_FIELDS}
                       style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 4 }}
                     />
@@ -1916,12 +1916,12 @@ export default function EventDetail() {
                   {link && (
                     <>
                       <Space.Compact style={{ width: '100%' }}>
-                        <Input value={linkRequiring(link.url, linkRequires)} readOnly size="small" />
+                        <Input value={linkShowing(link.url, linkFields)} readOnly size="small" />
                         <Button
                           size="small"
                           icon={<CopyOutlined />}
                           onClick={() => {
-                            navigator.clipboard.writeText(linkRequiring(link.url, linkRequires))
+                            navigator.clipboard.writeText(linkShowing(link.url, linkFields))
                             message.success('Copied!')
                           }}
                         >

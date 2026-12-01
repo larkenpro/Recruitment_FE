@@ -7,7 +7,7 @@ import { requestSignInLink } from '../api/portal'
 import { eventPairs, hasInternship, hasItPosition, preferenceKey, tickedPairs } from '../utils/preferences'
 import { academicPayload } from '../utils/academic'
 import { screen } from '../utils/screening'
-import { requiredFields } from '../utils/applyFields'
+import { shownFields } from '../utils/applyFields'
 import { EMAIL_RULE, PHONE_RULE, URL_RULE, requiredRule } from '../components/validation/rules'
 import AcademicFields, { BRANCH_OPTIONS, JOB_LOCATION_OPTIONS, InternshipAvailabilityField } from '../components/AcademicFields'
 import PreferenceRanker from '../components/PreferenceRanker'
@@ -23,8 +23,7 @@ const ACADEMIC_FIELDS = ['graduationYear', 'tenthMark', 'twelfthMark', 'diplomaM
 
 export default function PublicApply() {
   const { token } = useParams()
-  const required = requiredFields(useLocation().search)
-  const requiredRuleFor = (name, label) => ({ required: required.has(name), message: `${label} is required` })
+  const shown = shownFields(useLocation().search)
   const [form] = Form.useForm()
   const [eventInfo, setEventInfo] = useState(null)
   // Every (position, type) pair the event is hiring for, in the candidate's ranked order;
@@ -269,16 +268,20 @@ export default function PublicApply() {
                     <Input placeholder="john@example.com" size="large" />
                   </Form.Item>
                 </Col>
-                <Col xs={24} sm={12}>
-                  <Form.Item name="phone" label="Mobile Number" rules={[requiredRuleFor('phone', 'Mobile number'), PHONE_RULE]}>
-                    <Input placeholder="9876543210" size="large" />
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <Form.Item name="rollNo" label="Roll No" rules={[requiredRuleFor('rollNo', 'Roll number')]}>
-                    <Input placeholder="CS2021001" size="large" />
-                  </Form.Item>
-                </Col>
+                {shown.has('phone') && (
+                  <Col xs={24} sm={12}>
+                    <Form.Item name="phone" label="Mobile Number" rules={[PHONE_RULE]}>
+                      <Input placeholder="9876543210" size="large" />
+                    </Form.Item>
+                  </Col>
+                )}
+                {shown.has('rollNo') && (
+                  <Col xs={24} sm={12}>
+                    <Form.Item name="rollNo" label="Roll No">
+                      <Input placeholder="CS2021001" size="large" />
+                    </Form.Item>
+                  </Col>
+                )}
                 <Col xs={24} sm={12}>
                   <Form.Item
                     name="branch"
@@ -288,11 +291,13 @@ export default function PublicApply() {
                     <Select showSearch size="large" placeholder="Select your branch" options={BRANCH_OPTIONS} />
                   </Form.Item>
                 </Col>
-                <Col xs={24} sm={12}>
-                  <Form.Item name="linkedinLink" label="LinkedIn Profile URL" rules={[requiredRuleFor('linkedinLink', 'LinkedIn profile'), URL_RULE]}>
-                    <Input placeholder="https://linkedin.com/in/username" size="large" />
-                  </Form.Item>
-                </Col>
+                {shown.has('linkedinLink') && (
+                  <Col xs={24} sm={12}>
+                    <Form.Item name="linkedinLink" label="LinkedIn Profile URL" rules={[URL_RULE]}>
+                      <Input placeholder="https://linkedin.com/in/username" size="large" />
+                    </Form.Item>
+                  </Col>
+                )}
               </Row>
               <Button type="primary" size="large" block loading={checking} onClick={handleFirstStepNext}>Next →</Button>
             </div>
@@ -320,7 +325,7 @@ export default function PublicApply() {
                   </Button>
                 </DevOnly>
               </div>
-              <AcademicFields required={required} />
+              <AcademicFields shown={shown} />
               <Row gutter={8}>
                 <Col span={12}><Button size="large" block onClick={() => { setIneligible([]); setStep(0) }}>← Back</Button></Col>
                 <Col span={12}>
@@ -357,27 +362,31 @@ export default function PublicApply() {
                     )}
                   </div>
                 </Col>
-                <Col xs={24} sm={12}>
-                  <Form.Item name="jobLocation" label="Preferred Job Location" rules={[requiredRuleFor('jobLocation', 'Preferred job location')]}>
-                    <Select size="large" placeholder="Select location" options={JOB_LOCATION_OPTIONS} />
-                  </Form.Item>
-                </Col>
-                {/* Unticking the position that calls for a field drops the field and its value (preserve={false}). */}
-                {hasItPosition(ticked) && (
+                {shown.has('jobLocation') && (
                   <Col xs={24} sm={12}>
-                    <Form.Item name="githubLink" label="GitHub Link" rules={[requiredRuleFor('githubLink', 'GitHub link'), URL_RULE]} preserve={false}>
+                    <Form.Item name="jobLocation" label="Preferred Job Location">
+                      <Select size="large" placeholder="Select location" options={JOB_LOCATION_OPTIONS} />
+                    </Form.Item>
+                  </Col>
+                )}
+                {/* Unticking the position that calls for a field drops the field and its value (preserve={false}). */}
+                {shown.has('githubLink') && hasItPosition(ticked) && (
+                  <Col xs={24} sm={12}>
+                    <Form.Item name="githubLink" label="GitHub Link" rules={[URL_RULE]} preserve={false}>
                       <Input placeholder="https://github.com/username" size="large" />
                     </Form.Item>
                   </Col>
                 )}
-                <Col xs={24}>
-                  <Form.Item name="leadershipPositions" label="Leadership Positions Held" rules={[requiredRuleFor('leadershipPositions', 'Leadership positions')]}>
-                    <Input.TextArea rows={3} placeholder="Class Representative, Coding Club Lead..." size="large" />
-                  </Form.Item>
-                </Col>
-                {hasInternship(ticked) && (
+                {shown.has('leadershipPositions') && (
+                  <Col xs={24}>
+                    <Form.Item name="leadershipPositions" label="Leadership Positions Held">
+                      <Input.TextArea rows={3} placeholder="Class Representative, Coding Club Lead..." size="large" />
+                    </Form.Item>
+                  </Col>
+                )}
+                {shown.has('internshipAvailability') && hasInternship(ticked) && (
                   <Col xs={24} sm={12}>
-                    <InternshipAvailabilityField size="large" preserve={false} required={required.has('internshipAvailability')} />
+                    <InternshipAvailabilityField size="large" preserve={false} />
                   </Col>
                 )}
                 <Col xs={24} sm={12}>

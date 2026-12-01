@@ -14,11 +14,23 @@ describe('AcademicFields required marks', () => {
     ])
   })
 
-  it('also asks for the optional fields the apply link requires, without "(if applicable)"', () => {
-    expect(requiredLabels({ required: new Set(['diplomaMark', 'pgCgpa']) })).toEqual([
-      'Year of Graduation (Batch)', '10th Mark %', '12th Mark %', 'Diploma Mark %', 'UG CGPA', 'PG CGPA',
-      'Active Backlogs', 'Total Backlogs',
-    ])
+  it('shows only the optional fields the apply link asks for, still optional', () => {
+    const props = { shown: new Set(['diplomaMark', 'pgCgpa']) }
+    const html = renderToStaticMarkup(<Form><AcademicFields {...props} /></Form>)
+
+    expect(html).toContain('Diploma Mark % (if applicable)')
+    expect(html).toContain('PG CGPA (if applicable)')
+    expect(html).not.toContain('KEAM Rank')
+    expect(html).not.toContain('UG Specialization')
+    expect(html).not.toContain('PG Degree')
+    expect(requiredLabels(props)).toEqual(requiredLabels({}))
+  })
+
+  it('shows every optional field when not told otherwise', () => {
+    const html = renderToStaticMarkup(<Form><AcademicFields /></Form>)
+    for (const label of ['Diploma Mark %', 'KEAM Rank', 'UG Specialization', 'PG Degree', 'PG CGPA']) {
+      expect(html).toContain(`${label} (if applicable)`)
+    }
   })
 
   it('leaves them optional for an admin entering someone', () => {
