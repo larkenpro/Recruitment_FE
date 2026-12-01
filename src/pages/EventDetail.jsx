@@ -187,7 +187,7 @@ export default function EventDetail() {
   const [link, setLink] = useState(null)
   // null until picked: the default follows the event's start date, which loads later.
   const [pickedLinkExpiry, setLinkExpiry] = useState(null)
-  const [linkRequires, setLinkRequires] = useState([])
+  const [linkRequires, setLinkRequires] = useState(() => OPTIONAL_APPLY_FIELDS.map((f) => f.value))
   const [positionForm] = Form.useForm()
   const [pendingCandidateId, setPendingCandidateId] = useState(null)
   const [groupCount, setGroupCount] = useState(null)
@@ -1903,14 +1903,11 @@ export default function EventDetail() {
                   </div>
                   <div>
                     <Text style={{ fontSize: 13 }}>Also require from students</Text>
-                    <Select
-                      mode="multiple"
-                      allowClear
+                    <Checkbox.Group
                       value={linkRequires}
                       onChange={setLinkRequires}
                       options={OPTIONAL_APPLY_FIELDS}
-                      placeholder="Only the mandatory fields"
-                      style={{ width: '100%', marginTop: 4 }}
+                      style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 4 }}
                     />
                   </div>
                   <Button type="primary" icon={<LinkOutlined />} onClick={handleGenerateLink} disabled={!canGenerateLink}>
