@@ -499,7 +499,7 @@ export default function CandidateDetail() {
           <Descriptions.Item label="10th Mark %">{shown.tenthMark}</Descriptions.Item>
           <Descriptions.Item label="12th Mark %">{shown.twelfthMark}</Descriptions.Item>
           <Descriptions.Item label="Diploma Mark %">{shown.diplomaMark ?? '—'}</Descriptions.Item>
-          <Descriptions.Item label="KEAM Rank">{shown.keamRank ?? '—'}</Descriptions.Item>
+          <Descriptions.Item label="Entrance Ranking">{shown.keamRank ?? '—'}</Descriptions.Item>
           <Descriptions.Item label="UG Degree">{shown.ugDegree}</Descriptions.Item>
           <Descriptions.Item label="UG CGPA">{shown.ugCgpa}</Descriptions.Item>
           <Descriptions.Item label="PG Degree">{shown.pgDegree ?? '—'}</Descriptions.Item>

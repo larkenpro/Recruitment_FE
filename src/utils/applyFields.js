@@ -5,7 +5,7 @@ export const OPTIONAL_APPLY_FIELDS = [
   { value: 'rollNo', label: 'Roll No' },
   { value: 'linkedinLink', label: 'LinkedIn' },
   { value: 'diplomaMark', label: 'Diploma Mark %' },
-  { value: 'keamRank', label: 'KEAM Rank' },
+  { value: 'keamRank', label: 'Entrance Ranking' },
   { value: 'ugDegree', label: 'UG Specialization' },
   { value: 'pgDegree', label: 'PG Degree' },
   { value: 'pgCgpa', label: 'PG CGPA' },

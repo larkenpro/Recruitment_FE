@@ -20,7 +20,7 @@ describe('AcademicFields required marks', () => {
 
     expect(html).toContain('Diploma Mark % (if applicable)')
     expect(html).toContain('PG CGPA (if applicable)')
-    expect(html).not.toContain('KEAM Rank')
+    expect(html).not.toContain('Entrance Ranking')
     expect(html).not.toContain('UG Specialization')
     expect(html).not.toContain('PG Degree')
     expect(requiredLabels(props)).toEqual(requiredLabels({}))
@@ -28,7 +28,7 @@ describe('AcademicFields required marks', () => {
 
   it('shows every optional field when not told otherwise', () => {
     const html = renderToStaticMarkup(<Form><AcademicFields /></Form>)
-    for (const label of ['Diploma Mark %', 'KEAM Rank', 'UG Specialization', 'PG Degree', 'PG CGPA']) {
+    for (const label of ['Diploma Mark %', 'Entrance Ranking', 'UG Specialization', 'PG Degree', 'PG CGPA']) {
       expect(html).toContain(`${label} (if applicable)`)
     }
   })

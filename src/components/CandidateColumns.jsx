@@ -63,7 +63,7 @@ export function useCandidateColumns(positionsFor) {
     diplomaMark: mark('diplomaMark', 'Diploma %'),
     ugCgpa: mark('ugCgpa', 'UG CGPA'),
     pgCgpa: mark('pgCgpa', 'PG CGPA'),
-    keamRank: mark('keamRank', 'KEAM Rank'),
+    keamRank: mark('keamRank', 'Entrance Ranking'),
     activeBacklogs: {
       key: 'activeBacklogs',
       title: 'Active Backlogs',

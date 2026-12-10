@@ -73,7 +73,7 @@ export default function AcademicFields({ size = 'large', requireCore = true, sho
       )}
       {show('keamRank') && (
         <Col xs={24} sm={12}>
-          <Form.Item name="keamRank" label="KEAM Rank (if applicable)" rules={[COUNT_RULE]}>
+          <Form.Item name="keamRank" label="Entrance Ranking (if applicable)" rules={[COUNT_RULE]}>
             <Input inputMode="numeric" placeholder="1234" size={size} />
           </Form.Item>
         </Col>
