@@ -89,6 +89,7 @@ import { useColumnChoice } from '../components/ColumnPicker'
 import DownloadExcel from '../components/DownloadExcel'
 import DownloadOfferStatus from '../components/DownloadOfferStatus'
 import ScreeningSettings from '../components/ScreeningSettings'
+import { copyText } from '../utils/clipboard'
 import { OPTIONAL_APPLY_FIELDS, linkShowing } from '../utils/applyFields'
 import SheetKeys from '../components/SheetKeys'
 import TableToolbar, { ToolGroup } from '../components/TableToolbar'
@@ -1920,10 +1921,10 @@ export default function EventDetail() {
                         <Button
                           size="small"
                           icon={<CopyOutlined />}
-                          onClick={() => {
-                            navigator.clipboard.writeText(linkShowing(link.url, linkFields))
-                            message.success('Copied!')
-                          }}
+                          onClick={() => copyText(linkShowing(link.url, linkFields)).then(
+                            () => message.success('Copied!'),
+                            () => message.error("Couldn't copy. Select the link and press Ctrl+C."),
+                          )}
                         >
                           Copy
                         </Button>

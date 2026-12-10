@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { message } from 'antd'
 import { moveCell, parseTsv, toTsv } from '../utils/grid'
+import { copyText } from '../utils/clipboard'
 
 const ROW = 'tr.ant-table-row'
 const TEXT_INPUT = 'input:not([type=checkbox]):not([role=combobox]), textarea'
@@ -107,8 +108,10 @@ export default function SheetKeys({ children }) {
       const input = td.querySelector(TEXT_INPUT)
       byRow.set(td.parentElement, [...(byRow.get(td.parentElement) ?? []), (input ? input.value : td.innerText).trim()])
     })
-    navigator.clipboard.writeText(toTsv([...byRow.values()]))
-    message.success(`Copied ${cells.length} cell${cells.length === 1 ? '' : 's'}`, 1)
+    copyText(toTsv([...byRow.values()])).then(
+      () => message.success(`Copied ${cells.length} cell${cells.length === 1 ? '' : 's'}`, 1),
+      () => message.error("Couldn't copy those cells"),
+    )
   }
 
   const selectAll = (td) => {
