@@ -1061,7 +1061,7 @@ export default function EventDetail() {
                               opacity: draggingMember?.candidateId === m.id ? 0.4 : 1,
                             }}
                           >
-                            <Text style={{ fontSize: 13, flex: 1 }}>
+                            <Text style={{ fontSize: 13, flex: 1, minWidth: 0, wordBreak: 'normal', overflowWrap: 'anywhere' }}>
                               {m.name}
                               {m.rollNo && (
                                 <Text type="secondary" style={{ fontSize: 11, marginLeft: 6 }}>
@@ -1070,7 +1070,7 @@ export default function EventDetail() {
                               )}
                             </Text>
                             {m.branch && (
-                              <Tag style={{ fontSize: 11, margin: 0 }}>{m.branch}</Tag>
+                              <Tag title={m.branch} style={{ fontSize: 11, margin: 0, maxWidth: '40%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.branch}</Tag>
                             )}
                             {/* Keyboard-reachable equivalent of dragging the row. */}
                             <Select
@@ -1078,7 +1078,7 @@ export default function EventDetail() {
                               variant="borderless"
                               value={g.id}
                               options={groups.map((x) => ({ value: x.id, label: x.name }))}
-                              // Just the letter in the row; the list shows full names like "B · Developer (FTE)".
+                              // Just the number in the row; the list shows full names like "2 · Developer (FTE)".
                               labelRender={({ label }) => String(label).split(' · ')[0]}
                               popupMatchSelectWidth={false}
                               onChange={(toGroupId) =>
@@ -1397,7 +1397,7 @@ export default function EventDetail() {
           </>
         )}
       >
-        <Button icon={<EditOutlined />} onClick={initRoundEdit}>Edit scores</Button>
+        <Button icon={<EditOutlined />} onClick={initRoundEdit}>Edit details</Button>
         {(pendingCount > 0 || (BULK_INTERVIEWER_TYPES.includes(round.roundType) && reachedCount > 0)) && (
           <ToolGroup label="Everyone here">
             {BULK_INTERVIEWER_TYPES.includes(round.roundType) && reachedCount > 0 && (
